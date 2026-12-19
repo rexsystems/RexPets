@@ -1,0 +1,489 @@
+# ------------------------------------------------------------
+#  RexPets pets. RexPets never rewrites this file, so your changes stay.
+#
+#  category: MINING, FORAGING, FARMING, FISHING, COMBAT or ALL. Pets learn fastest from their own category.
+#  model:
+#    type: MOB   a real mob that walks after you (harmless, can't be hurt or pushed). entity: FOX, baby: true
+#    type: ITEM  any item floating next to you. material: DRAGON_HEAD, scale: 0.6, spin: true
+#    type: HEAD  a textured head. texture: <base64 value from a head site>
+#    particle: FLAME, END_ROD, HAPPY_VILLAGER... (optional trail)
+#  icon: item for menus and eggs. A material, or texture:<base64>.
+#  rarities: which rarities the pet can have. Leave it out for all.
+#  permission: optional, needed to summon it.
+#
+#  Perks. Value = (base + per-level * (level - 1)) * rarity stat-multiplier, capped at max.
+#    POTION            effect: speed, haste, night_vision, water_breathing, jump_boost, luck, strength...
+#                      the value is the effect level, so max: 2 means at most level II
+#    DAMAGE_BONUS      target: mobs, players or all. Percent more damage.
+#    DAMAGE_REDUCTION  cause: all, fall, fire, projectile, explosion, magic, drowning, or any damage cause. Percent less damage.
+#    XP_BOOST          percent more XP from orbs
+#    DOUBLE_DROPS      on: mining, foraging, farming or mobs. Percent chance.
+#    FISHING_LUCK      percent chance to double a catch
+#    AUTO_SMELT        percent chance that ores drop smelted
+#    REGENERATION      health restored every interval seconds (2 = one heart)
+#    MONEY             on: kill, mine, harvest, fish or all. Money per action, chance: percent. Needs Vault.
+#    HUNGER_SAVER      percent chance to keep hunger
+#    MAGNET            pulls dropped items within this many blocks
+#    PET_XP_BOOST      percent more XP for your pets
+#  min-rarity: the perk only works from this rarity up.
+#  text: lore line. {value} is the current value, {roman} the value as I, II, III.
+# ------------------------------------------------------------
+pets:
+  fox:
+    name: '<#ff8a3d>Fox'
+    category: FORAGING
+    icon: FOX_SPAWN_EGG
+    model:
+      type: MOB
+      entity: FOX
+      baby: true
+    description:
+      - '<gray>A quick little fox that'
+      - '<gray>knows every tree in the forest.'
+    perks:
+      - type: DOUBLE_DROPS
+        on: foraging
+        base: 3
+        per-level: 0.3
+        max: 60
+        text: '<gray>Double log drops: <green>{value}%'
+      - type: POTION
+        effect: speed
+        base: 1
+        per-level: 0.01
+        max: 2
+        text: '<gray>Speed <green>{roman}'
+      - type: XP_BOOST
+        base: 2
+        per-level: 0.1
+        max: 25
+        min-rarity: rare
+        text: '<gray>Bonus XP orbs: <green>+{value}%'
+
+  bee:
+    name: '<#ffd23f>Bee'
+    category: FARMING
+    icon: BEE_SPAWN_EGG
+    model:
+      type: MOB
+      entity: BEE
+      baby: true
+    description:
+      - '<gray>Buzzes around your fields'
+      - '<gray>and helps every crop grow.'
+    perks:
+      - type: DOUBLE_DROPS
+        on: farming
+        base: 3
+        per-level: 0.3
+        max: 60
+        text: '<gray>Double crop drops: <green>{value}%'
+      - type: HUNGER_SAVER
+        base: 5
+        per-level: 0.3
+        max: 50
+        text: '<gray>Keep hunger: <green>{value}%'
+      - type: MONEY
+        on: harvest
+        base: 0.5
+        per-level: 0.05
+        chance: 25
+        min-rarity: epic
+        text: '<gray>Harvest money: <gold>{value} <gray>(25% chance)'
+
+  silverfish:
+    name: '<#b8c4cc>Silverfish'
+    category: MINING
+    icon: SILVERFISH_SPAWN_EGG
+    model:
+      type: MOB
+      entity: SILVERFISH
+    description:
+      - '<gray>Lives inside stone and always'
+      - '<gray>finds the richest veins.'
+    perks:
+      - type: DOUBLE_DROPS
+        on: mining
+        base: 3
+        per-level: 0.3
+        max: 50
+        text: '<gray>Double ore drops: <green>{value}%'
+      - type: POTION
+        effect: haste
+        base: 1
+        per-level: 0.01
+        max: 2
+        text: '<gray>Haste <green>{roman}'
+      - type: AUTO_SMELT
+        base: 10
+        per-level: 0.9
+        max: 100
+        min-rarity: rare
+        text: '<gray>Auto-smelt ores: <green>{value}%'
+
+  axolotl:
+    name: '<#ff9ed8>Axolotl'
+    category: FISHING
+    icon: AXOLOTL_SPAWN_EGG
+    model:
+      type: MOB
+      entity: AXOLOTL
+      baby: true
+    description:
+      - '<gray>Happiest near water, and'
+      - '<gray>brings luck to every cast.'
+    perks:
+      - type: FISHING_LUCK
+        base: 4
+        per-level: 0.35
+        max: 60
+        text: '<gray>Double catch: <green>{value}%'
+      - type: POTION
+        effect: water_breathing
+        base: 1
+        max: 1
+        text: '<gray>Water Breathing'
+      - type: POTION
+        effect: dolphins_grace
+        base: 1
+        max: 1
+        min-rarity: legendary
+        text: '<gray>Dolphin''s Grace'
+
+  wolf:
+    name: '<#d9d9d9>Wolf'
+    category: COMBAT
+    icon: WOLF_SPAWN_EGG
+    model:
+      type: MOB
+      entity: WOLF
+      baby: true
+    description:
+      - '<gray>A loyal hunter that'
+      - '<gray>fights by your side.'
+    perks:
+      - type: DAMAGE_BONUS
+        target: mobs
+        base: 3
+        per-level: 0.2
+        max: 60
+        text: '<gray>Damage to mobs: <red>+{value}%'
+      - type: DAMAGE_REDUCTION
+        cause: all
+        base: 1
+        per-level: 0.08
+        max: 25
+        text: '<gray>Damage taken: <green>-{value}%'
+      - type: DOUBLE_DROPS
+        on: mobs
+        base: 5
+        per-level: 0.25
+        max: 50
+        min-rarity: rare
+        text: '<gray>Double mob drops: <green>{value}%'
+
+  cat:
+    name: '<#4a4a4a>Cat'
+    category: ALL
+    icon: CAT_SPAWN_EGG
+    model:
+      type: MOB
+      entity: CAT
+      baby: true
+    description:
+      - '<gray>Always lands on its feet,'
+      - '<gray>and so will you.'
+    perks:
+      - type: DAMAGE_REDUCTION
+        cause: fall
+        base: 20
+        per-level: 0.8
+        max: 100
+        text: '<gray>Fall damage: <green>-{value}%'
+      - type: XP_BOOST
+        base: 3
+        per-level: 0.15
+        max: 40
+        text: '<gray>Bonus XP orbs: <green>+{value}%'
+      - type: POTION
+        effect: luck
+        base: 1
+        max: 1
+        min-rarity: epic
+        text: '<gray>Luck'
+
+  parrot:
+    name: '<#3fd14a>Parrot'
+    category: ALL
+    icon: PARROT_SPAWN_EGG
+    model:
+      type: MOB
+      entity: PARROT
+    description:
+      - '<gray>A chatty bird that helps'
+      - '<gray>your other pets learn.'
+    perks:
+      - type: PET_XP_BOOST
+        base: 5
+        per-level: 0.4
+        max: 75
+        text: '<gray>Pet XP: <green>+{value}%'
+      - type: POTION
+        effect: jump_boost
+        base: 1
+        per-level: 0.01
+        max: 2
+        text: '<gray>Jump Boost <green>{roman}'
+
+  panda:
+    name: '<#f2f2f2>Panda'
+    category: FARMING
+    icon: PANDA_SPAWN_EGG
+    model:
+      type: MOB
+      entity: PANDA
+      baby: true
+    description:
+      - '<gray>Lazy, round and always'
+      - '<gray>snacking. Keeps you fed.'
+    perks:
+      - type: REGENERATION
+        base: 1
+        per-level: 0.02
+        max: 4
+        interval: 6
+        text: '<gray>Heals <red>{value} ❤ <gray>every 6s'
+      - type: HUNGER_SAVER
+        base: 10
+        per-level: 0.4
+        max: 60
+        text: '<gray>Keep hunger: <green>{value}%'
+
+  rabbit:
+    name: '<#c49a6c>Rabbit'
+    category: ALL
+    icon: RABBIT_SPAWN_EGG
+    model:
+      type: MOB
+      entity: RABBIT
+      baby: true
+    description:
+      - '<gray>Hop, hop, hop.'
+    perks:
+      - type: POTION
+        effect: jump_boost
+        base: 1
+        per-level: 0.02
+        max: 3
+        text: '<gray>Jump Boost <green>{roman}'
+      - type: DAMAGE_REDUCTION
+        cause: fall
+        base: 10
+        per-level: 0.5
+        max: 80
+        text: '<gray>Fall damage: <green>-{value}%'
+
+  allay:
+    name: '<#6ee6ff>Allay'
+    category: ALL
+    icon: ALLAY_SPAWN_EGG
+    model:
+      type: MOB
+      entity: ALLAY
+    rarities: [rare, epic, legendary, mythic]
+    description:
+      - '<gray>Brings you everything'
+      - '<gray>that drops nearby.'
+    perks:
+      - type: MAGNET
+        base: 3
+        per-level: 0.03
+        max: 10
+        text: '<gray>Pulls items within <aqua>{value} <gray>blocks'
+      - type: XP_BOOST
+        base: 5
+        per-level: 0.2
+        max: 50
+        text: '<gray>Bonus XP orbs: <green>+{value}%'
+
+  turtle:
+    name: '<#4fbf6a>Turtle'
+    category: FISHING
+    icon: TURTLE_SPAWN_EGG
+    model:
+      type: MOB
+      entity: TURTLE
+      baby: true
+    description:
+      - '<gray>Slow, steady and very'
+      - '<gray>hard to hurt.'
+    perks:
+      - type: DAMAGE_REDUCTION
+        cause: all
+        base: 2
+        per-level: 0.1
+        max: 30
+        text: '<gray>Damage taken: <green>-{value}%'
+      - type: FISHING_LUCK
+        base: 2
+        per-level: 0.2
+        max: 40
+        text: '<gray>Double catch: <green>{value}%'
+      - type: POTION
+        effect: water_breathing
+        base: 1
+        max: 1
+        text: '<gray>Water Breathing'
+
+  strider:
+    name: '<#c2473f>Strider'
+    category: COMBAT
+    icon: STRIDER_SPAWN_EGG
+    model:
+      type: MOB
+      entity: STRIDER
+      baby: true
+    description:
+      - '<gray>Walks on lava like'
+      - '<gray>it''s a warm bath.'
+    perks:
+      - type: DAMAGE_REDUCTION
+        cause: fire
+        base: 15
+        per-level: 0.9
+        max: 100
+        text: '<gray>Fire and lava damage: <green>-{value}%'
+      - type: POTION
+        effect: fire_resistance
+        base: 1
+        max: 1
+        min-rarity: legendary
+        text: '<gray>Fire Resistance'
+
+  sniffer:
+    name: '<#c9472f>Snifflet'
+    category: FARMING
+    icon: SNIFFER_SPAWN_EGG
+    model:
+      type: MOB
+      entity: SNIFFER
+      baby: true
+    rarities: [uncommon, rare, epic, legendary, mythic]
+    description:
+      - '<gray>Sniffs out the best'
+      - '<gray>harvest in every field.'
+    perks:
+      - type: DOUBLE_DROPS
+        on: farming
+        base: 5
+        per-level: 0.4
+        max: 80
+        text: '<gray>Double crop drops: <green>{value}%'
+      - type: MONEY
+        on: harvest
+        base: 1
+        per-level: 0.05
+        chance: 30
+        text: '<gray>Harvest money: <gold>{value} <gray>(30% chance)'
+
+  mini_dragon:
+    name: '<gradient:#b15cff:#ff4fd8>Mini Dragon</gradient>'
+    category: COMBAT
+    icon: DRAGON_HEAD
+    model:
+      type: ITEM
+      material: DRAGON_HEAD
+      scale: 0.55
+      particle: SOUL_FIRE_FLAME
+    rarities: [epic, legendary, mythic]
+    description:
+      - '<gray>Small, but the whole End'
+      - '<gray>still fears it.'
+    perks:
+      - type: DAMAGE_BONUS
+        target: all
+        base: 4
+        per-level: 0.2
+        max: 75
+        text: '<gray>Damage: <red>+{value}%'
+      - type: MONEY
+        on: kill
+        base: 2
+        per-level: 0.1
+        chance: 35
+        text: '<gray>Kill money: <gold>{value} <gray>(35% chance)'
+      - type: POTION
+        effect: strength
+        base: 1
+        max: 1
+        min-rarity: mythic
+        text: '<gray>Strength'
+
+  wither_skull:
+    name: '<#5a5a5a>Wither Skull'
+    category: COMBAT
+    icon: WITHER_SKELETON_SKULL
+    model:
+      type: ITEM
+      material: WITHER_SKELETON_SKULL
+      scale: 0.5
+      particle: SMOKE
+    rarities: [rare, epic, legendary, mythic]
+    description:
+      - '<gray>It still remembers'
+      - '<gray>every fight.'
+    perks:
+      - type: DAMAGE_BONUS
+        target: mobs
+        base: 5
+        per-level: 0.25
+        max: 70
+        text: '<gray>Damage to mobs: <red>+{value}%'
+      - type: DOUBLE_DROPS
+        on: mobs
+        base: 5
+        per-level: 0.3
+        max: 60
+        text: '<gray>Double mob drops: <green>{value}%'
+
+  emerald_spirit:
+    name: '<gradient:#3dff8a:#00c2a8>Emerald Spirit</gradient>'
+    category: ALL
+    icon: EMERALD
+    model:
+      type: ITEM
+      material: EMERALD
+      scale: 0.5
+      spin: true
+      particle: HAPPY_VILLAGER
+    rarities: [rare, epic, legendary, mythic]
+    description:
+      - '<gray>A lucky spark that'
+      - '<gray>turns work into coins.'
+    perks:
+      - type: MONEY
+        on: all
+        base: 0.5
+        per-level: 0.03
+        chance: 20
+        text: '<gray>Money from any work: <gold>{value} <gray>(20% chance)'
+      - type: XP_BOOST
+        base: 5
+        per-level: 0.25
+        max: 60
+        text: '<gray>Bonus XP orbs: <green>+{value}%'
+
+  # A textured head pet. Paste a "Value" from a head site and remove the # signs.
+  # golden_owl:
+  #   name: '<gold>Golden Owl'
+  #   category: ALL
+  #   icon: 'texture:PASTE_VALUE_HERE'
+  #   model:
+  #     type: HEAD
+  #     texture: 'PASTE_VALUE_HERE'
+  #     scale: 0.7
+  #   perks:
+  #     - type: XP_BOOST
+  #       base: 5
+  #       per-level: 0.2
+  #       text: '<gray>Bonus XP orbs: <green>+{value}%'

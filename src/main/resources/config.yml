@@ -1,0 +1,467 @@
+# ------------------------------------------------------------
+#  RexPets by RexSystems
+#  Text uses MiniMessage (https://docs.advntr.dev/minimessage/format.html).
+#  Legacy &a codes, &#RRGGBB and #RRGGBB work too.
+#  Pets themselves live in pets.yml.
+# ------------------------------------------------------------
+config-version: 1
+
+settings:
+  storage:
+    # sqlite keeps everything in plugins/RexPets/pets.db. Use mysql to share pets across a network.
+    type: sqlite
+    mysql:
+      host: localhost
+      port: 3306
+      database: minecraft
+      username: root
+      password: ''
+      use-ssl: false
+      # Waits this long after a join before loading, so the server the player came from can finish saving.
+      load-delay-ticks: 20
+    table-prefix: rexpets_
+  # Changed player data is saved this often, and always when a player leaves.
+  save-interval-minutes: 5
+  # Pets a player can own. Raise it per rank with rexpets.limit.<number>.
+  default-pet-limit: 30
+  # Pets out at the same time. Raise it per rank with rexpets.active.<number>.
+  default-active-limit: 1
+  # true: perks of the same kind from several pets add up. false: only the strongest counts.
+  stack-perks: true
+  # true: summoning a pet needs rexpets.pet.<pet id>.
+  require-pet-permission: false
+  # Pets can't be out in these worlds. rexpets.bypass.worlds skips this.
+  disabled-worlds: []
+  # Lower the number of pets out in some worlds, for example a crowded spawn: { spawn: 1 }
+  world-active-limits: {}
+  # Pets go away while their owner is invisible, vanished or in spectator mode.
+  hide-when-invisible: true
+  # Lets players turn a pet into an egg item they can trade (shift + right-click in /pets).
+  allow-withdraw: true
+  # Right-clicking your own mob pet opens /pets.
+  click-pet-opens-menu: true
+  rename:
+    enabled: true
+    max-length: 20
+    timeout-seconds: 30
+    # Checked without spaces, dots or look-alike digits, so "b.a d" still counts as "bad".
+    blocked-words:
+      - admin
+      - owner
+  # Shows an action bar when a pet gains XP.
+  xp-action-bar: true
+
+movement:
+  # How often head and item pets move, in ticks. 2 is smooth, 4 halves the packets.
+  update-ticks: 2
+  # Distance behind the owner.
+  follow-distance: 1.6
+  # Pets further than this jump straight back to their owner.
+  teleport-distance: 20
+  # Up and down float of head and item pets.
+  bob-height: 0.12
+  # Walking speed of mob pets.
+  mob-speed: 1.3
+  # Name above each pet. {name}, {level}, {rarity}, {rarity_color}, {owner}
+  nameplate: true
+  nameplate-format: '{name} <dark_gray>[<gray>Lv {level}<dark_gray>]'
+
+leveling:
+  # XP from level N to N+1 = base * N^exponent * rarity xp-multiplier
+  base: 25
+  exponent: 1.35
+  title: true
+
+# Most common first. stat-multiplier scales every perk, xp-multiplier scales XP needed per level,
+# weight is used when a random rarity is rolled (/pets give ... random, shop and crates).
+rarities:
+  common:
+    name: Common
+    color: '<white>'
+    stat-multiplier: 1.0
+    xp-multiplier: 1.0
+    max-level: 100
+    weight: 50
+  uncommon:
+    name: Uncommon
+    color: '<green>'
+    stat-multiplier: 1.25
+    xp-multiplier: 1.2
+    max-level: 100
+    weight: 25
+  rare:
+    name: Rare
+    color: '<blue>'
+    stat-multiplier: 1.5
+    xp-multiplier: 1.45
+    max-level: 100
+    weight: 14
+  epic:
+    name: Epic
+    color: '<dark_purple>'
+    stat-multiplier: 2.0
+    xp-multiplier: 1.8
+    max-level: 100
+    weight: 7
+  legendary:
+    name: Legendary
+    color: '<gold>'
+    stat-multiplier: 2.75
+    xp-multiplier: 2.3
+    max-level: 100
+    weight: 3
+  mythic:
+    name: Mythic
+    color: '<light_purple>'
+    stat-multiplier: 3.5
+    xp-multiplier: 2.8
+    max-level: 100
+    weight: 1
+
+# Pet XP. Pets get full XP from their own category, other-category-rate of the rest,
+# and pets with category ALL get all-category-rate of everything.
+# Patterns use * as a wildcard. The first match wins, so put exact names before patterns.
+xp:
+  other-category-rate: 0.25
+  all-category-rate: 0.75
+  # Mobs from spawners give this part of their XP.
+  spawner-mob-rate: 0.25
+  ignore-creative: true
+  mining:
+    ANCIENT_DEBRIS: 30
+    '*DIAMOND_ORE': 15
+    '*EMERALD_ORE': 15
+    '*GOLD_ORE': 8
+    '*LAPIS_ORE': 7
+    '*REDSTONE_ORE': 6
+    '*IRON_ORE': 5
+    '*COPPER_ORE': 4
+    '*COAL_ORE': 3
+    NETHER_QUARTZ_ORE: 4
+    OBSIDIAN: 3
+    STONE: 0.5
+    DEEPSLATE: 0.6
+    COBBLESTONE: 0.5
+    NETHERRACK: 0.2
+    END_STONE: 0.8
+  foraging:
+    '*_LOG': 2
+    '*_WOOD': 2
+    '*_STEM': 2
+    '*_HYPHAE': 2
+  # Crops only count when fully grown.
+  farming:
+    WHEAT: 2
+    CARROTS: 2
+    POTATOES: 2
+    BEETROOTS: 2
+    NETHER_WART: 3
+    COCOA: 3
+    MELON: 3
+    PUMPKIN: 3
+    SUGAR_CANE: 1
+    CACTUS: 1
+    SWEET_BERRY_BUSH: 2
+    TORCHFLOWER: 4
+    PITCHER_CROP: 4
+  combat:
+    ENDER_DRAGON: 800
+    WITHER: 500
+    WARDEN: 300
+    ELDER_GUARDIAN: 150
+    EVOKER: 40
+    RAVAGER: 40
+    PIGLIN_BRUTE: 30
+    BLAZE: 12
+    ENDERMAN: 10
+    WITCH: 10
+    PLAYER: 0
+    '*': 6
+  # By caught item.
+  fishing:
+    '*': 12
+
+# Candy items. kind: xp gives XP to the pet you have out, kind: rarity moves it up one rarity.
+candies:
+  small:
+    kind: xp
+    amount: 500
+    material: SWEET_BERRIES
+    name: '<green>Pet Treat'
+    lore:
+      - '<gray>Right-click to give your pet'
+      - '<white>+{amount} XP'
+    glow: false
+  large:
+    kind: xp
+    amount: 5000
+    material: GLOW_BERRIES
+    name: '<aqua>Big Pet Treat'
+    lore:
+      - '<gray>Right-click to give your pet'
+      - '<white>+{amount} XP'
+    glow: true
+  rarity_stone:
+    kind: rarity
+    # Highest rarity this stone can reach.
+    max-rarity: legendary
+    material: AMETHYST_SHARD
+    name: '<light_purple>Pet Rarity Stone'
+    lore:
+      - '<gray>Right-click to raise the rarity'
+      - '<gray>of your pet by one, up to {max}.'
+      - '<gray>Level and XP stay.'
+    glow: true
+
+# /pets shop. Needs Vault and an economy plugin. rarity can be random.
+shop:
+  enabled: true
+  title: '<dark_gray>Pet Shop'
+  rows: 4
+  items:
+    fox:
+      pet: fox
+      rarity: common
+      price: 5000
+      slot: 10
+    bee:
+      pet: bee
+      rarity: common
+      price: 5000
+      slot: 11
+    silverfish:
+      pet: silverfish
+      rarity: common
+      price: 5000
+      slot: 12
+    axolotl:
+      pet: axolotl
+      rarity: common
+      price: 5000
+      slot: 13
+    wolf:
+      pet: wolf
+      rarity: common
+      price: 7500
+      slot: 14
+    mystery:
+      pet: random
+      rarity: random
+      price: 25000
+      slot: 16
+      icon: ENDER_CHEST
+      name: '<gradient:#ff9a3c:#ff4f8b>Mystery Pet</gradient>'
+      lore:
+        - '<gray>A random pet with a random rarity.'
+    small_candy:
+      candy: small
+      amount: 1
+      price: 1500
+      slot: 20
+    large_candy:
+      candy: large
+      amount: 1
+      price: 12000
+      slot: 21
+    rarity_stone:
+      candy: rarity_stone
+      amount: 1
+      price: 100000
+      slot: 22
+
+menus:
+  collection:
+    title: '<dark_gray>Your Pets <gray>({owned}/{limit})'
+    filler: BLACK_STAINED_GLASS_PANE
+    pet-name: '{rarity_color}{name}'
+    pet-lore:
+      - '<gray>{rarity_color}{rarity} <dark_gray>• <gray>{category} pet'
+      - ''
+      - '<gray>Level <white>{level}<gray>/{max_level}'
+      - '{bar} <gray>{progress}%'
+      - '<dark_gray>{xp}/{xp_needed} XP'
+      - ''
+      - '{perks}'
+      - ''
+      - '{status}'
+      - '<yellow>Left-click <gray>to {action}'
+      - '<yellow>Right-click <gray>to rename'
+      - '{withdraw}'
+    locked-perk: '<dark_gray>🔒 {rarity} perk'
+    status-active: '<green>● Out now'
+    status-inactive: '<gray>○ Resting'
+    action-summon: 'summon'
+    action-despawn: 'put away'
+    withdraw-line: '<yellow>Shift + right-click <gray>to turn into an egg'
+    bar-length: 20
+    bar-symbol: '|'
+    bar-done: '<green>'
+    bar-left: '<dark_gray>'
+    maxed-bar: '<gold>MAX LEVEL'
+    info:
+      material: BOOK
+      name: '<gold>Your collection'
+      lore:
+        - '<gray>Owned: <white>{owned}/{limit}'
+        - '<gray>Out now: <white>{active}/{active_limit}'
+        - ''
+        - '<gray>Pets learn from what you do.'
+        - '<gray>Their perks grow with each level.'
+    sort:
+      material: HOPPER
+      name: '<yellow>Sort: <white>{sort}'
+      lore:
+        - '<gray>Click to change'
+    hide:
+      material: ENDER_EYE
+      name: '<yellow>Other players'' pets: {state}'
+      lore:
+        - '<gray>Click to show or hide them'
+      shown: '<green>shown'
+      hidden: '<red>hidden'
+    despawn-all:
+      material: BARRIER
+      name: '<red>Put all pets away'
+    shop:
+      material: EMERALD
+      name: '<green>Pet Shop'
+    previous:
+      material: ARROW
+      name: '<yellow>Previous page'
+    next:
+      material: ARROW
+      name: '<yellow>Next page'
+    close:
+      material: OAK_DOOR
+      name: '<red>Close'
+    empty:
+      material: GRAY_DYE
+      name: '<gray>No pets yet'
+      lore:
+        - '<gray>Get pet eggs from crates,'
+        - '<gray>the shop or events.'
+  shop:
+    price-line: '<gray>Price: <gold>{price}'
+    buy-line: '<yellow>Click to buy'
+    back:
+      material: ARROW
+      name: '<yellow>Back to your pets'
+
+# Items players get with /pets withdraw, from the shop, or from /pets give ... item
+egg:
+  name: '{rarity_color}{name} <gray>Pet'
+  lore:
+    - '<gray>{rarity_color}{rarity} <dark_gray>• <gray>{category} pet'
+    - '<gray>Level <white>{level}'
+    - ''
+    - '{perks}'
+    - ''
+    - '<yellow>Right-click to add it to /pets'
+  glow: true
+
+sounds:
+  summon:
+    enabled: true
+    sound: entity.allay.item_given
+    volume: 0.8
+    pitch: 1.2
+  despawn:
+    enabled: true
+    sound: entity.item.pickup
+    volume: 0.6
+    pitch: 0.8
+  level-up:
+    enabled: true
+    sound: entity.player.levelup
+    volume: 0.8
+    pitch: 1.4
+  redeem:
+    enabled: true
+    sound: entity.chicken.egg
+    volume: 1.0
+    pitch: 1.0
+  click:
+    enabled: true
+    sound: ui.button.click
+    volume: 0.5
+    pitch: 1.0
+  error:
+    enabled: true
+    sound: entity.villager.no
+    volume: 0.7
+    pitch: 1.0
+
+messages:
+  prefix: '<gradient:#ff9a3c:#ff4f8b>Pets</gradient> <dark_gray>» '
+  no-permission: '<red>You don''t have permission for that.'
+  player-only: '<red>Only players can do that.'
+  player-not-found: '<red>No online player named <white>{player}</white>.'
+  not-loaded: '<red>Your pets are still loading, try again in a moment.'
+  unknown-pet: '<red>There is no pet called <white>{pet}</white>.'
+  unknown-rarity: '<red>There is no rarity called <white>{rarity}</white>.'
+  unknown-candy: '<red>There is no candy called <white>{candy}</white>.'
+  no-pets: '<gray>You don''t have any pets yet.'
+  list-header: '<gold>Your pets <gray>({owned}/{limit}):'
+  list-line: '<gray>{index}. {rarity_color}{name} <gray>Lv {level} {state}'
+  list-active: '<green>(out)'
+  summoned: '<green>{name}</green> <gray>is following you.'
+  despawned: '<gray>{name} went back to rest.'
+  despawned-all: '<gray>All your pets went back to rest.'
+  active-limit: '<red>You can have <white>{limit}</white> pet(s) out at once here. Put one away first.'
+  pet-limit: '<red>Your collection is full ({limit} pets).'
+  world-disabled: '<red>Pets can''t come out in this world.'
+  pet-locked: '<red>You need a higher rank to use <white>{name}</white>.'
+  level-up: '{name} <gray>reached level <gold>{level}</gold>!'
+  level-up-title: '<gold>Level {level}'
+  level-up-subtitle: '{name}'
+  xp-action-bar: '<green>+{xp} <gray>{pet} XP <dark_gray>({progress}%)'
+  rename-prompt: '<yellow>Type a new name for {name} in chat, or <white>cancel</white>. <gray>(max {max} characters)'
+  rename-done: '<green>Your pet is now called {name}<green>.'
+  rename-cancelled: '<gray>Rename cancelled.'
+  rename-too-long: '<red>That name is too long. Max {max} characters.'
+  rename-blocked: '<red>That name isn''t allowed.'
+  rename-empty: '<red>The name can''t be empty.'
+  rename-disabled: '<red>Renaming pets is turned off.'
+  rename-no-pet: '<red>Summon the pet you want to rename first, or right-click it in /pets.'
+  rename-reset: '<gray>The name of {name} was reset.'
+  hide-on: '<gray>Other players'' pets are now <red>hidden</red>.'
+  hide-off: '<gray>Other players'' pets are now <green>shown</green>.'
+  egg-redeemed: '<green>{name}</green> <gray>joined your collection!'
+  egg-unknown: '<red>This egg holds a pet that no longer exists.'
+  withdrawn: '<gray>{name} is now an egg in your inventory.'
+  withdraw-disabled: '<red>Turning pets into eggs is turned off.'
+  inventory-full: '<red>Your inventory is full.'
+  candy-no-pet: '<red>Summon the pet you want to feed first.'
+  candy-maxed: '<red>{name} is already at max level.'
+  candy-used: '<green>{name}</green> <gray>got <white>{amount} XP</white>.'
+  rarity-upgraded: '{name} <gray>is now {rarity_color}{rarity}<gray>!'
+  rarity-max: '<red>{name} can''t go any higher with this stone.'
+  shop-disabled: '<red>The pet shop is closed.'
+  shop-no-economy: '<red>The shop needs Vault and an economy plugin.'
+  shop-too-poor: '<red>You need <white>{price}</white> for that.'
+  shop-bought: '<green>Bought {item} <gray>for <gold>{price}</gold>.'
+  money-earned: '<gold>+{amount}</gold> <gray>from {name}'
+  given: '<green>Gave {rarity_color}{name}</green> <gray>Lv {level} to <white>{player}</white>.'
+  given-item: '<green>Gave a {rarity_color}{name}</green> <gray>egg to <white>{player}</white>.'
+  received: '<green>You got a {rarity_color}{rarity} {name}</green><green>!'
+  candy-given: '<green>Gave {amount}x {candy} to <white>{player}</white>.'
+  xp-given: '<green>Gave {amount} XP to the pets of <white>{player}</white>.'
+  level-set: '<green>Set the pets of <white>{player}</white> to level {level}.'
+  no-active: '<red>{player} has no pet out.'
+  reloaded: '<green>RexPets reloaded. <gray>{pets} pets, {rarities} rarities.'
+  help:
+    - '<gold>RexPets</gold> <gray>commands'
+    - '<yellow>/pets</yellow> <gray>open your collection'
+    - '<yellow>/pets list</yellow> <gray>list your pets'
+    - '<yellow>/pets summon <number></yellow> <gray>summon a pet'
+    - '<yellow>/pets despawn</yellow> <gray>put your pets away'
+    - '<yellow>/pets rename <name|reset></yellow> <gray>rename the pet you have out'
+    - '<yellow>/pets hide</yellow> <gray>show or hide other players'' pets'
+    - '<yellow>/pets shop</yellow> <gray>open the pet shop'
+  admin-help:
+    - '<gold>Admin'
+    - '<yellow>/pets give <player> <pet|random> [rarity|random] [level] [item]'
+    - '<yellow>/pets candy <player> <candy> [amount]'
+    - '<yellow>/pets xp <player> <amount>'
+    - '<yellow>/pets setlevel <player> <level>'
+    - '<yellow>/pets reload'
