@@ -40,7 +40,7 @@ public final class RexPets extends JavaPlugin {
     /**
      * bStats plugin id. 0 keeps metrics off until the RexPets page on bstats.org exists.
      */
-    private static final int BSTATS_PLUGIN_ID = 0;
+    private static final int BSTATS_PLUGIN_ID = 36153;
     private static final long MINUTE_TICKS = 20L * 60L;
 
     private ConfigManager configManager;
