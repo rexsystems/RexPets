@@ -204,15 +204,19 @@ public final class CollectionMenu extends PetMenu {
     }
 
     private List<PetInstance> sorted(List<PetInstance> pets, Sort sort) {
-        Comparator<PetInstance> byRarity = Comparator.comparingInt(p -> rarityOrder(p.rarity()));
+        Comparator<PetInstance> byRarity = Comparator.comparingInt((PetInstance p) -> rarityOrder(p.rarity())).reversed();
+        Comparator<PetInstance> byLevel = Comparator.comparingInt((PetInstance p) -> p.level()).reversed();
+        Comparator<PetInstance> byType = Comparator.comparing((PetInstance p) -> p.type());
+        Comparator<PetInstance> byNewest = Comparator.comparingLong((PetInstance p) -> p.created()).reversed();
         Comparator<PetInstance> comparator = switch (sort) {
-            case RARITY -> byRarity.reversed().thenComparing(Comparator.comparingInt(PetInstance::level).reversed());
-            case LEVEL -> Comparator.comparingInt(PetInstance::level).reversed().thenComparing(byRarity.reversed());
-            case TYPE -> Comparator.comparing(PetInstance::type).thenComparing(byRarity.reversed());
-            case NEWEST -> Comparator.comparingLong(PetInstance::created).reversed();
+            case RARITY -> byRarity.thenComparing(byLevel);
+            case LEVEL -> byLevel.thenComparing(byRarity);
+            case TYPE -> byType.thenComparing(byRarity);
+            case NEWEST -> byNewest;
         };
         List<PetInstance> copy = new ArrayList<>(pets);
-        copy.sort(Comparator.comparing((PetInstance p) -> !p.active()).thenComparing(comparator));
+        Comparator<PetInstance> activeFirst = Comparator.comparing((PetInstance p) -> !p.active());
+        copy.sort(activeFirst.thenComparing(comparator));
         return copy;
     }
 
