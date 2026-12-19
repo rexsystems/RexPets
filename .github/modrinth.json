@@ -1,0 +1,15 @@
+{
+  "title": "RexPets",
+  "slug": "rexpets",
+  "summary": "Pets for Paper, Purpur and Folia that follow your players, learn from what they do and give perks that matter. No NMS, so it keeps working across Minecraft updates.",
+  "categories": [
+    "mobs",
+    "game-mechanics"
+  ],
+  "loaders": [
+    "paper",
+    "purpur",
+    "folia"
+  ],
+  "min_game_version": "1.21"
+}
