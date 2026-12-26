@@ -1,0 +1,26 @@
+{
+  "name": "RexPets",
+  "repo": "rexsystems/RexPets",
+  "description": "Pets that follow you, level up from what you do and give real perks",
+  "category": "gameplay",
+  "keywords": [
+    "pets",
+    "companions",
+    "perks",
+    "cosmetic"
+  ],
+  "tags": [
+    "SUPPORTS_FOLIA"
+  ],
+  "files": [
+    {
+      "glob": "target/*.jar",
+      "platforms": [
+        "PAPER"
+      ]
+    }
+  ],
+  "min_versions": {
+    "PAPER": "1.21"
+  }
+}
